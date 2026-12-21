@@ -246,9 +246,9 @@
           <img src="https://github.com/SyntaxSouq.png" alt="Syntax Souq avatar" width="132" height="132" fetchpriority="high" />
           <div class="handle">@SyntaxSouq</div>
           <div class="stats-mini">
-            <div><b id="statRepos">–</b><span>Repos</span></div>
-            <div><b id="statStars">–</b><span>Stars</span></div>
-            <div><b id="statForks">–</b><span>Forks</span></div>
+            <div><b id="statRepos">11</b><span>Repos</span></div>
+            <div><b id="statStars">12</b><span>Stars</span></div>
+            <div><b id="statForks">4</b><span>Forks</span></div>
           </div>
         </div>
       </div>
@@ -407,33 +407,28 @@
       root.classList.remove('js');
     }
 
-    // Live GitHub repo stats (graceful if it fails / rate-limited)
+    // Live GitHub repo stats — ONE request; static fallback numbers already live in the HTML
     const USER = 'SyntaxSouq';
-    async function loadRepo(name){
-      try {
-        const r = await fetch(`https://api.github.com/repos/${USER}/${name}`);
-        if (!r.ok) return null;
-        return await r.json();
-      } catch (e) { return null; }
-    }
     (async () => {
-      const nodes = [...document.querySelectorAll('[data-stars]')];
-      const map = {};
-      await Promise.all(nodes.map(async n => { const d = await loadRepo(n.dataset.stars); if (d) map[n.dataset.stars] = d; }));
-      nodes.forEach(n => {
-        const d = map[n.dataset.stars];
-        if (d) n.innerHTML = `★ ${d.stargazers_count} <span style="opacity:.6">· ${d.language || '—'}</span>`;
-        else n.innerHTML = '★ GitHub';
-      });
-      // aggregate account stats
+      const cards = [...document.querySelectorAll('[data-stars]')];
       try {
-        const list = await (await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&type=public&sort=updated`)).json();
-        if (Array.isArray(list)) {
-          document.getElementById('statRepos').textContent = list.length;
-          document.getElementById('statStars').textContent = list.reduce((a, b) => a + (b.stargazers_count || 0), 0);
-          document.getElementById('statForks').textContent = list.reduce((a, b) => a + (b.forks_count || 0), 0);
-        }
-      } catch (e) {}
+        const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&type=public&sort=updated`, { headers: { Accept: 'application/vnd.github+json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const list = await res.json();
+        if (!Array.isArray(list)) throw new Error('unexpected payload');
+        const byName = {};
+        list.forEach(r => { byName[(r.name || '').toLowerCase()] = r; });
+        cards.forEach(n => {
+          const r = byName[n.dataset.stars.toLowerCase()];
+          n.innerHTML = r ? `★ ${r.stargazers_count} <span style="opacity:.6">· ${r.language || '—'}</span>` : '★ GitHub';
+        });
+        document.getElementById('statRepos').textContent = list.length;
+        document.getElementById('statStars').textContent = list.reduce((a, b) => a + (b.stargazers_count || 0), 0);
+        document.getElementById('statForks').textContent = list.reduce((a, b) => a + (b.forks_count || 0), 0);
+      } catch (e) {
+        // API unavailable / rate-limited — keep the baked-in numbers, tidy the card labels
+        cards.forEach(n => { n.textContent = '★ GitHub'; });
+      }
     })();
   </script>
 </body>
