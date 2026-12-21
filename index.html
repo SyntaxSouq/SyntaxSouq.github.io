@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Syntax Souq — Developer</title>
+  <meta name="description" content="Syntax Souq — developer building small, inspectable privacy & security tools: Tor rotation, leak/linkability probes, RAM visualization, git-identity audits and writing-style analysis." />
+  <meta name="color-scheme" content="dark light" />
+  <meta property="og:title" content="Syntax Souq — Developer" />
+  <meta property="og:description" content="Defensive privacy & security tooling. Rotate → Automate → Verify → Prevent." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://github.com/SyntaxSouq.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---------- Design tokens ---------- */
+    :root {
+      --bg: #f6f7fb;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f8;
+      --text: #10131c;
+      --text-soft: #4c5468;
+      --muted: #6b7488;
+      --border: #e2e6f0;
+      --border-strong: #cdd4e3;
+      --accent: #4f46e5;         /* indigo */
+      --accent-2: #0d9488;       /* teal */
+      --accent-ink: #ffffff;
+      --shadow: 0 10px 30px -12px rgba(16, 19, 28, .18);
+      --ring: rgba(79, 70, 229, .35);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --maxw: 1080px;
+      --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --transition: all .25s cubic-bezier(.4, 0, .2, 1);
+    }
+    [data-theme="light"] {
+      --bg: #f6f7fb;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef1f8;
+      --text: #10131c;
+      --text-soft: #4c5468;
+      --muted: #6b7488;
+      --border: #e2e6f0;
+      --border-strong: #cdd4e3;
+      --shadow: 0 10px 30px -12px rgba(16, 19, 28, .18);
+    }
+    [data-theme="dark"] {
+      --bg: #0b0e16;
+      --bg-elev: #141826;
+      --bg-elev-2: #1b2030;
+      --text: #eef1f8;
+      --text-soft: #b7bfce;
+      --muted: #8791a6;
+      --border: #242b3d;
+      --border-strong: #313a52;
+      --accent: #818cf8;
+      --accent-2: #2dd4bf;
+      --accent-ink: #0b0e16;
+      --shadow: 0 18px 40px -18px rgba(0, 0, 0, .7);
+      --ring: rgba(129, 140, 248, .4);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Header ---------- */
+    header.site {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: saturate(180%) blur(12px);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; }
+    .brand .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a { color: var(--text-soft); font-weight: 500; font-size: .94rem; padding: 8px 12px; border-radius: var(--radius-sm); transition: var(--transition); }
+    .nav-links a:hover { color: var(--text); background: var(--bg-elev-2); }
+    .toggle {
+      border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+      width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+      font-size: 1.1rem; transition: var(--transition);
+    }
+    .toggle:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    @media (max-width: 640px) { .nav-links a:not(.pill) { display: none; } }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 72px 0 40px; position: relative; }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(60% 60% at 12% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%),
+        radial-gradient(50% 50% at 100% 8%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 55%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: center; }
+    .eyebrow { font-family: var(--mono); font-size: .82rem; color: var(--accent-2); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    h1.name { font-size: clamp(2.4rem, 6vw, 3.8rem); line-height: 1.05; margin: 12px 0 6px; letter-spacing: -.03em; font-weight: 800; }
+    h1.name .grad { background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .role { font-size: 1.15rem; color: var(--text-soft); margin: 0 0 18px; }
+    .tagline { color: var(--muted); max-width: 52ch; margin: 0 0 26px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text-soft);
+      font-weight: 600; font-size: .9rem; transition: var(--transition);
+    }
+    .chip:hover { color: var(--text); transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent); }
+    .chip.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none; }
+    .chip.primary:hover { filter: brightness(1.06); }
+
+    .avatar-card {
+      justify-self: center; position: relative; width: 280px; max-width: 80vw;
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 24px;
+      padding: 28px; text-align: center; box-shadow: var(--shadow);
+    }
+    .avatar-card img { width: 132px; height: 132px; border-radius: 50%; margin: 0 auto 14px; border: 3px solid var(--border-strong); }
+    .avatar-card .handle { font-family: var(--mono); color: var(--accent-2); font-size: .92rem; }
+    .stats-mini { display: flex; justify-content: center; gap: 18px; margin-top: 16px; }
+    .stats-mini b { display: block; font-size: 1.25rem; }
+    .stats-mini span { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } .avatar-card { order: -1; } }
+
+    /* ---------- Sections ---------- */
+    section { padding: 46px 0; border-top: 1px solid var(--border); }
+    .sec-head { margin-bottom: 26px; }
+    .sec-head h2 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: -.02em; }
+    .sec-head p { color: var(--muted); margin: 0; }
+
+    /* stack narrative */
+    .stack { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: .88rem; color: var(--text-soft); margin-top: 14px; }
+    .stack .arrow { color: var(--muted); }
+    .stack b { color: var(--accent-2); }
+
+    /* ---------- Project cards ---------- */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; display: flex; flex-direction: column; gap: 12px; transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .card::after { content: ""; position: absolute; left: 0; top: 0; height: 3px; width: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: 0; transition: var(--transition); }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--border-strong); }
+    .card:hover::after { opacity: 1; }
+    .card .top { display: flex; align-items: center; gap: 12px; }
+    .card .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: var(--bg-elev-2); border: 1px solid var(--border); flex: none; }
+    .card h3 { margin: 0; font-size: 1.15rem; }
+    .card .sub { color: var(--muted); font-size: .8rem; font-family: var(--mono); }
+    .card p.desc { color: var(--text-soft); margin: 0; font-size: .95rem; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: .72rem; color: var(--muted); background: var(--bg-elev-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; }
+    .card .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .links { display: flex; gap: 14px; }
+    .links a { font-weight: 600; font-size: .9rem; color: var(--accent); display: inline-flex; align-items: center; gap: 5px; transition: var(--transition); }
+    .links a:hover { filter: brightness(1.12); }
+    .stars { font-family: var(--mono); font-size: .82rem; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+
+    .featured { grid-column: 1 / -1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center; }
+    .featured .media { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-elev-2); }
+    .featured .media img { width: 100%; }
+    @media (max-width: 720px) { .featured { grid-template-columns: 1fr; } }
+
+    /* ---------- Contact ---------- */
+    .contact-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px; display: grid; gap: 6px; box-shadow: var(--shadow);
+    }
+    .row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+    .row:last-child { border-bottom: none; }
+    .row .k { width: 96px; color: var(--muted); font-weight: 600; flex: none; }
+    .row .v { font-size: 1.02rem; }
+    .row .v a { color: var(--accent); font-weight: 600; }
+    .row .v .note { color: var(--muted); font-size: .85rem; margin-left: 8px; }
+    .copy { cursor: pointer; border: 1px solid var(--border-strong); background: var(--bg-elev-2); color: var(--text-soft); border-radius: 8px; padding: 3px 9px; font-size: .78rem; font-family: var(--mono); margin-left: 10px; transition: var(--transition); }
+    .copy:hover { color: var(--text); border-color: var(--accent); }
+    .hint { color: var(--muted); margin-top: 18px; font-size: .95rem; }
+
+    /* ---------- Footer ---------- */
+    footer.site { border-top: 1px solid var(--border); padding: 34px 0; color: var(--muted); font-size: .92rem; }
+    .foot-grid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .foot-grid a { color: var(--text-soft); }
+    .foot-grid a:hover { color: var(--text); }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="#top"><span class="dot"></span> Syntax Souq</a>
+      <nav class="nav-links">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a class="pill" href="https://github.com/SyntaxSouq" target="_blank" rel="noopener">GitHub ↗</a>
+        <button class="toggle" id="themeBtn" aria-label="Toggle dark / light theme">🌙</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <div class="wrap hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Developer · Privacy &amp; Security</div>
+          <h1 class="name">Syntax <span class="grad">Souq</span></h1>
+          <p class="role">I build small, inspectable tools that test privacy assumptions — and show their limits honestly.</p>
+          <p class="tagline">Defensive privacy &amp; security tooling on Linux and the web. Measure first, understand the caveats, then improve the configuration. Rotation alone isn’t unlinkability; a score isn’t a guarantee.</p>
+          <div class="chips">
+            <a class="chip primary" href="#contact">✈️ Telegram — fastest reply</a>
+            <a class="chip" href="#projects">🧩 View projects</a>
+            <a class="chip" href="https://github.com/SyntaxSouq" target="_blank" rel="noopener">🐙 GitHub</a>
+          </div>
+        </div>
+        <div class="avatar-card reveal">
+          <img src="https://github.com/SyntaxSouq.png" alt="Syntax Souq avatar" loading="lazy" />
+          <div class="handle">@SyntaxSouq</div>
+          <div class="stats-mini">
+            <div><b id="statRepos">–</b><span>Repos</span></div>
+            <div><b id="statStars">–</b><span>Stars</span></div>
+            <div><b id="statForks">–</b><span>Forks</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects -->
+    <section id="projects">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Projects</h2>
+          <p>The privacy verification stack — one focused tool per layer.</p>
+          <div class="stack">
+            <span><b>ROTATE</b> ShadowShift</span><span class="arrow">→</span>
+            <span><b>AUTOMATE</b> GNOME extensions · CommitPrint Action</span><span class="arrow">→</span>
+            <span><b>VERIFY</b> TraceZero · Unvoice</span><span class="arrow">→</span>
+            <span><b>PREVENT</b> roadmap</span>
+          </div>
+        </div>
+
+        <div class="grid">
+          <!-- Featured: Ramform -->
+          <article class="card featured reveal">
+            <div>
+              <div class="top"><div class="ico">🧮</div><div><h3>Ramform</h3><div class="sub">Python · PySide6 · Linux</div></div></div>
+              <p class="desc">A live, native RAM board for Linux desktops. A proportional memory map with Simple &amp; Technical views, honest PSS/RSS accounting, cache and headroom, terminal snapshots, JSON export and PNG capture — no fabricated numbers.</p>
+              <div class="tags"><span class="tag">memory</span><span class="tag">Qt</span><span class="tag">visualization</span><span class="tag">linux</span></div>
+              <div class="foot">
+                <span class="stars" data-stars="Ramform">★ loading…</span>
+                <span class="links">
+                  <a href="https://github.com/SyntaxSouq/Ramform" target="_blank" rel="noopener">GitHub ↗</a>
+                  <a href="https://github.com/SyntaxSouq/Ramform/releases" target="_blank" rel="noopener">Release ↗</a>
+                </span>
+              </div>
+            </div>
+            <div class="media"><img src="https://raw.githubusercontent.com/SyntaxSouq/Ramform/main/assets/demo.gif" alt="Animated demo of the Ramform live RAM board filling in on a Linux desktop" loading="lazy" /></div>
+          </article>
+
+          <!-- ShadowShift -->
+          <article class="card reveal">
+            <div class="top"><div class="ico">🔄</div><div><h3>ShadowShift</h3><div class="sub">Shell · systemd · Linux</div></div></div>
+            <p class="desc">Rotates your Tor exit circuit on a schedule — a bash rotator, a systemd service, and a top-panel GNOME tile. <code>pipx install shadowshift</code>.</p>
+            <div class="tags"><span class="tag">tor</span><span class="tag">rotation</span><span class="tag">cli</span></div>
+            <div class="foot"><span class="stars" data-stars="ShadowShift">★ loading…</span><span class="links"><a href="https://github.com/SyntaxSouq/ShadowShift" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+          </article>
+
+          <!-- TraceZero -->
+          <article class="card reveal">
+            <div class="top"><div class="ico">🛰️</div><div><h3>TraceZero</h3><div class="sub">Python · CLI · cross-platform</div></div></div>
+            <p class="desc">Privacy-posture validator: DNS/TLS/IPv6 leak probes, TLS fingerprints and cross-session linkability with drift detection. <code>pipx install tracezero-cli</code>.</p>
+            <div class="tags"><span class="tag">leaks</span><span class="tag">fingerprint</span><span class="tag">duckdb</span></div>
+            <div class="foot"><span class="stars" data-stars="TraceZero">★ loading…</span><span class="links"><a href="https://github.com/SyntaxSouq/TraceZero" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+          </article>
+
+          <!-- CommitPrint -->
+          <article class="card reveal">
+            <div class="top"><div class="ico">🔎</div><div><h3>CommitPrint</h3><div class="sub">Python · GitHub Action</div></div></div>
+            <p class="desc">Self-audit the identity, timezone and activity fingerprints your Git history leaks, with future-only hygiene advice and a composite CI Action.</p>
+            <div class="tags"><span class="tag">git</span><span class="tag">metadata</span><span class="tag">ci</span></div>
+            <div class="foot"><span class="stars" data-stars="CommitPrint">★ loading…</span><span class="links"><a href="https://github.com/SyntaxSouq/CommitPrint" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+          </article>
+
+          <!-- Unvoice -->
+          <article class="card reveal">
+            <div class="top"><div class="ico">✍️</div><div><h3>Unvoice</h3><div class="sub">Python · CLI · offline</div></div></div>
+            <p class="desc">Measures English writing-style linkability between texts (uncalibrated heuristics, always shown honestly) and can rewrite locally via Ollama.</p>
+            <div class="tags"><span class="tag">stylometry</span><span class="tag">privacy</span><span class="tag">ollama</span></div>
+            <div class="foot"><span class="stars" data-stars="Unvoice">★ loading…</span><span class="links"><a href="https://github.com/SyntaxSouq/Unvoice" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+          </article>
+
+          <!-- Gnome-Extensions -->
+          <article class="card reveal">
+            <div class="top"><div class="ico">🖥️</div><div><h3>Gnome-Extensions</h3><div class="sub">JavaScript · GNOME Shell</div></div></div>
+            <p class="desc">Top-panel tiles to run TraceZero scans and control Tor (ShadowShift) straight from GNOME — status, severity and one-click new identity.</p>
+            <div class="tags"><span class="tag">gnome</span><span class="tag">shell</span><span class="tag">integration</span></div>
+            <div class="foot"><span class="stars" data-stars="Gnome-Extensions">★ loading…</span><span class="links"><a href="https://github.com/SyntaxSouq/Gnome-Extensions" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+          </article>
+
+          <!-- Automation bot -->
+          <article class="card reveal">
+            <div class="top"><div class="ico">🤖</div><div><h3>Web Traffic Lab Bot</h3><div class="sub">JavaScript · Playwright</div></div></div>
+            <p class="desc">A Playwright-driven web-traffic automation bot for lab experiments and repeatable browser workflows.</p>
+            <div class="tags"><span class="tag">playwright</span><span class="tag">automation</span></div>
+            <div class="foot"><span class="stars" data-stars="Web-Traffic-Lab-Automation-Bot">★ loading…</span><span class="links"><a href="https://github.com/SyntaxSouq/Web-Traffic-Lab-Automation-Bot" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+          </article>
+        </div>
+
+        <p style="margin-top:22px"><a class="chip" href="https://github.com/SyntaxSouq?tab=repositories" target="_blank" rel="noopener">View all repositories on GitHub ↗</a></p>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+      <div class="wrap">
+        <div class="sec-head"><h2>About</h2></div>
+        <div class="contact-card" style="box-shadow:none">
+          <p style="margin:0;color:var(--text-soft)">I build defensive, self-audit tools and document their limitations as carefully as their features. Every project here is open source, runs locally where it can, and sends nothing anywhere without saying so. The guiding idea is a privacy verification stack: <b>rotate</b> your identity, <b>automate</b> the boring parts, then <b>verify</b> whether the assumption actually held.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Contact</h2>
+          <p>For more information, check the project documentation or contact the developer.</p>
+        </div>
+        <div class="contact-card reveal">
+          <div class="row"><span class="k">👨‍💻 Developer</span><span class="v">Syntax Souq</span></div>
+          <div class="row"><span class="k">📧 Email</span><span class="v"><a href="mailto:eaten-copy-pasty@duck.com" id="emailLink">eaten-copy-pasty@duck.com</a><button class="copy" data-copy="eaten-copy-pasty@duck.com">copy</button></span></div>
+          <div class="row"><span class="k">✈️ Telegram</span><span class="v"><a href="https://t.me/SyntaxSouq" target="_blank" rel="noopener">@SyntaxSouq</a><span class="note">fastest reply</span></span></div>
+          <div class="row"><span class="k">🐙 GitHub</span><span class="v"><a href="https://github.com/SyntaxSouq" target="_blank" rel="noopener">github.com/SyntaxSouq</a></span></div>
+        </div>
+        <p class="hint">Made with ❤️</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap foot-grid">
+      <div>© <span id="year"></span> Syntax Souq · Open-source privacy &amp; security tooling.</div>
+      <div>Made with ❤️ &nbsp;·&nbsp; <a href="https://github.com/SyntaxSouq" target="_blank" rel="noopener">GitHub</a> · <a href="#top">Back to top ↑</a></div>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle (persisted)
+    const root = document.documentElement;
+    const btn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('ss-theme');
+    if (saved) root.setAttribute('data-theme', saved);
+    function syncIcon(){ btn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'; }
+    syncIcon();
+    btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('ss-theme', next);
+      syncIcon();
+    });
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Copy buttons
+    document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); const t = b.textContent; b.textContent = 'copied ✓'; setTimeout(() => b.textContent = t, 1400); } catch (e) {}
+    }));
+
+    // Scroll reveal
+    const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Live GitHub repo stats (graceful if it fails / rate-limited)
+    const USER = 'SyntaxSouq';
+    async function loadRepo(name){
+      try {
+        const r = await fetch(`https://api.github.com/repos/${USER}/${name}`);
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (e) { return null; }
+    }
+    (async () => {
+      const nodes = [...document.querySelectorAll('[data-stars]')];
+      const map = {};
+      await Promise.all(nodes.map(async n => { const d = await loadRepo(n.dataset.stars); if (d) map[n.dataset.stars] = d; }));
+      nodes.forEach(n => {
+        const d = map[n.dataset.stars];
+        if (d) n.innerHTML = `★ ${d.stargazers_count} <span style="opacity:.6">· ${d.language || '—'}</span>`;
+        else n.innerHTML = '★ GitHub';
+      });
+      // aggregate account stats
+      try {
+        const list = await (await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&type=public&sort=updated`)).json();
+        if (Array.isArray(list)) {
+          document.getElementById('statRepos').textContent = list.length;
+          document.getElementById('statStars').textContent = list.reduce((a, b) => a + (b.stargazers_count || 0), 0);
+          document.getElementById('statForks').textContent = list.reduce((a, b) => a + (b.forks_count || 0), 0);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
