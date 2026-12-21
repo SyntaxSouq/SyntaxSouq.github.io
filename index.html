@@ -107,10 +107,15 @@
     .hero::before {
       content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
       background:
-        radial-gradient(60% 60% at 12% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%),
-        radial-gradient(50% 50% at 100% 8%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 55%);
+        radial-gradient(55% 55% at 8% 6%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%),
+        radial-gradient(50% 50% at 100% 8%, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 55%);
     }
-    .hero-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: center; }
+    .hero-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center; }
+    .hero-copy {
+      position: relative; padding: 36px 38px; border-radius: 24px;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, var(--bg-elev)), color-mix(in srgb, var(--accent-2) 8%, var(--bg-elev)));
+      border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+    }
     .eyebrow { font-family: var(--mono); font-size: .82rem; color: var(--accent-2); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
     h1.name { font-size: clamp(2.4rem, 6vw, 3.8rem); line-height: 1.05; margin: 12px 0 6px; letter-spacing: -.03em; font-weight: 800; }
     h1.name .grad { background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -136,7 +141,7 @@
     .stats-mini { display: flex; justify-content: center; gap: 18px; margin-top: 16px; }
     .stats-mini b { display: block; font-size: 1.25rem; }
     .stats-mini span { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
-    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } .avatar-card { order: -1; } }
+    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } .avatar-card { order: -1; } .hero-copy { padding: 26px 22px; } }
 
     /* ---------- Sections ---------- */
     section { padding: 46px 0; border-top: 1px solid var(--border); }
@@ -224,7 +229,7 @@
     <!-- Hero -->
     <div class="wrap hero">
       <div class="hero-grid">
-        <div>
+        <div class="hero-copy">
           <div class="eyebrow">Developer · Privacy &amp; Security</div>
           <h1 class="name">Syntax <span class="grad">Souq</span></h1>
           <p class="role">I build small, inspectable tools that test privacy assumptions — and show their limits honestly.</p>
